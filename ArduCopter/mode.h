@@ -4,6 +4,11 @@
 #include <AP_Math/chirp.h>
 #include <AP_ExternalControl/AP_ExternalControl_config.h> // TODO why is this needed if Copter.h includes this
 #include <AP_HAL/Semaphores.h>
+#include <LAT_Control/LAT_InputShaper.h>
+#include <LAT_Control/LAT_AttitudeControl.h>
+#include <LAT_Control/LAT_RateControl.h>
+#include <LAT_Control/LAT_MotorMixer.h>
+#include <LAT_Control/LAT_ThrustToPWM.h>
 
 #if AP_COPTER_ADVANCED_FAILSAFE_ENABLED
 #include "afs_copter.h"
@@ -101,6 +106,7 @@ public:
         AUTOROTATE =   26,  // Autonomous autorotation
         AUTO_RTL =     27,  // Auto RTL, this is not a true mode, AUTO will report as this mode if entered to perform a DO_LAND_START Landing sequence
         TURTLE =       28,  // Flip over after crash
+        LAT_CUSTOM =   29,  // LAT custom mode for control testing
 
         // Mode number 30 reserved for "offboard" for external/lua control.
 
@@ -2149,6 +2155,39 @@ private:
         LANDED_INIT,
         LANDED,
     } current_phase;
+
+};
+#endif
+
+#if MODE_LAT_CUSTOM_ENABLED
+class ModeLATCustom : public Mode {
+
+public:
+    // inherit constructor
+    using Mode::Mode;
+    Number mode_number() const override { return Number::LAT_CUSTOM; }
+
+    bool init(bool ignore_checks) override;
+    void run() override;
+    void exit() override;
+    void output_to_motors() override;
+
+    bool requires_position() const override { return false; }
+    bool has_manual_throttle() const override { return true; }
+    bool allows_arming(AP_Arming::Method method) const override { return true; };
+    bool is_autopilot() const override { return false; }
+
+protected:
+
+    const char *name() const override { return "LAT_Custom"; }
+    const char *name4() const override { return "LATC"; }
+
+private:
+    LAT_InputShaper _input_shaper;
+    LAT_AttitudeControl _attitude_ctrl;
+    LAT_RateControl _rate_ctrl;
+    LAT_MotorMixer _mixer;
+    LAT_ThrustToPWM _thrust_to_pwm;
 
 };
 #endif

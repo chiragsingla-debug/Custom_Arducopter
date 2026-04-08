@@ -152,6 +152,11 @@ Mode *Copter::mode_from_mode_num(const Mode::Number mode)
             return &mode_turtle;
 #endif
 
+#if MODE_LAT_CUSTOM_ENABLED
+        case Mode::Number::LAT_CUSTOM:
+            return &mode_lat_custom;
+#endif
+
         default:
             break;
     }
