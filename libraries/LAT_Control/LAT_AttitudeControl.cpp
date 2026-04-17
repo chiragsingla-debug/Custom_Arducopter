@@ -45,6 +45,7 @@ void LAT_AttitudeControl::update(float des_roll_rad, float des_pitch_rad, float 
     _dt = dt;
     _body_quat = body_quat;
     _gyro_z = gyro_z;
+    _last_des_pitch = des_pitch_rad;
     track_targets(des_roll_rad, des_pitch_rad, des_yaw_rate_rads, dt);
     decompose_thrust_vec_and_heading();
     get_desired_angular_rates_body_frame();
@@ -183,6 +184,9 @@ void LAT_AttitudeControl::get_desired_angular_rates_body_frame()
     if (ANGULAR_RATE_MAX_YAW > 0) {
         rate_yaw   = constrain_float(rate_yaw, -ANGULAR_RATE_MAX_YAW, ANGULAR_RATE_MAX_YAW);
     }
+
+    // Save for logging
+    _rate_pitch_sqrt = rate_pitch;
 
     // Add feedforward from target rates (already in body frame)
     _des_rate_roll  = rate_roll  + _target_rate_roll_bf;

@@ -59,7 +59,7 @@ void ModeLATCustom::run()
     if (!ahrs.get_quaternion(body_quat)) {
         return;
     }
-    const Vector3f &gyro = ahrs.get_gyro();
+    const Vector3f &gyro = ahrs.get_gyro_latest();
 
     _attitude_ctrl.update(
         _input_shaper.get_roll_rad(),
@@ -161,6 +161,34 @@ void ModeLATCustom::run()
             _thrust_to_pwm.get_pwm(1),
             _thrust_to_pwm.get_pwm(2),
             _thrust_to_pwm.get_pwm(3));
+
+        // Extract actual body pitch from the quaternion used by attitude controller
+        float bq_roll, bq_pitch, bq_yaw;
+        _attitude_ctrl.get_body_quat().to_euler(bq_roll, bq_pitch, bq_yaw);
+
+        // @LoggerMessage: LATA
+        // @Description: LAT Custom attitude control pitch debug
+        // @Field: TimeUS: Time since system startup
+        // @Field: DP: Desired pitch input (deg)
+        // @Field: TP: Target pitch (deg) — smoothed target tracked internally
+        // @Field: BP: Actual body pitch (deg) — from quaternion used in calculations
+        // @Field: TRP: Target rate pitch body-frame (deg/s)
+        // @Field: AEP: Angle error pitch (deg)
+        // @Field: RP: Rate pitch from sqrt controller (deg/s) — before feedforward
+        // @Field: DRP: Desired rate pitch (deg/s) — after feedforward, goes to rate ctrl
+        AP::logger().WriteStreaming("LATA",
+            "TimeUS,DP,TP,BP,TRP,AEP,RP,DRP",
+            "s-------",
+            "F-------",
+            "Qfffffff",
+            now,
+            degrees(_attitude_ctrl.get_last_des_pitch()),
+            degrees(_attitude_ctrl.get_target_pitch()),
+            degrees(bq_pitch),
+            degrees(_attitude_ctrl.get_target_rate_pitch_bf()),
+            degrees(_attitude_ctrl.get_angle_error_pitch()),
+            degrees(_attitude_ctrl.get_rate_pitch_sqrt()),
+            degrees(_attitude_ctrl.get_des_rate_pitch()));
     }
 }
 

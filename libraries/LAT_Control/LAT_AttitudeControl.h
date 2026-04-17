@@ -34,6 +34,8 @@ public:
     float get_target_rate_yaw_bf() const { return _target_rate_yaw_bf; }
     const Quaternion& get_target_quat() const { return _target_quat; }
     const Quaternion& get_body_quat() const { return _body_quat; }
+    float get_rate_pitch_sqrt() const { return _rate_pitch_sqrt; }
+    float get_last_des_pitch() const { return _last_des_pitch; }
 
 private:
 
@@ -105,6 +107,12 @@ private:
     float _des_rate_roll = 0.0f;
     float _des_rate_pitch = 0.0f;
     float _des_rate_yaw = 0.0f;
+
+    // Debug: rate from sqrt controller (before feedforward added)
+    float _rate_pitch_sqrt = 0.0f;
+
+    // Debug: last desired pitch input (for logging)
+    float _last_des_pitch = 0.0f;
 
     // Timestep
     float _dt = 0.0025f;

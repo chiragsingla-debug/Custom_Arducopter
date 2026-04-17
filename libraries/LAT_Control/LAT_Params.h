@@ -2,6 +2,8 @@
 
 #include <AP_Math/AP_Math.h>
 
+// V0.2 — validated on hardware (CubeOrangePlus), stable flight in LAT_CUSTOM mode
+
 // Input shaper
 #define MAX_ANGLE_INPUT_RADS                (DEG_TO_RAD*35)
 #define MAX_YAW_RATE_INPUT_RADS             (DEG_TO_RAD*100)
@@ -11,11 +13,11 @@
 
 
 // Attitude Control
-#define KP_ANGLE_TO_RATE_ROLL_CONTROL       4.5f
-#define KP_ANGLE_TO_RATE_PITCH_CONTROL      4.5f
-#define KP_ANGLE_TO_RATE_YAW_CONTROL        4.5f
-#define ANGULAR_ACCN_MAX_ROLL               19.2f    // 1100 deg/s²
-#define ANGULAR_ACCN_MAX_PITCH              19.2f    // 1100 deg/s²
+#define KP_ANGLE_TO_RATE_ROLL_CONTROL       3.0f
+#define KP_ANGLE_TO_RATE_PITCH_CONTROL      3.0f
+#define KP_ANGLE_TO_RATE_YAW_CONTROL        2.0f
+#define ANGULAR_ACCN_MAX_ROLL               15.2f    // 1100 deg/s²
+#define ANGULAR_ACCN_MAX_PITCH              15.2f    // 1100 deg/s²
 #define ANGULAR_ACCN_MAX_YAW                4.7f     // 270 deg/s²
 #define ANGULAR_RATE_MAX_ROLL               0        // 0 = unlimited
 #define ANGULAR_RATE_MAX_PITCH              0        // 0 = unlimited
@@ -25,17 +27,17 @@
 
 
 // Rate Control — Roll
-#define KP_RATE_TO_TORQUE_ROLL              0.135f
-#define KI_RATE_TO_TORQUE_ROLL              0.135f
-#define KD_RATE_TO_TORQUE_ROLL              0.0036f
+#define KP_RATE_TO_TORQUE_ROLL              0.1f
+#define KI_RATE_TO_TORQUE_ROLL              0.01f
+#define KD_RATE_TO_TORQUE_ROLL              0.001f
 #define KP_FF_RATE_TO_TORQUE_ROLL           0.0f
 #define KD_FF_RATE_TO_TORQUE_ROLL           0.0f
 #define IMAX_RATE_TO_TORQUE_ROLL            0.5f
 
 // Rate Control — Pitch
-#define KP_RATE_TO_TORQUE_PITCH             0.135f
-#define KI_RATE_TO_TORQUE_PITCH             0.135f
-#define KD_RATE_TO_TORQUE_PITCH             0.0036f
+#define KP_RATE_TO_TORQUE_PITCH             0.1f
+#define KI_RATE_TO_TORQUE_PITCH             0.01f
+#define KD_RATE_TO_TORQUE_PITCH             0.001f
 #define KP_FF_RATE_TO_TORQUE_PITCH          0.0f
 #define KD_FF_RATE_TO_TORQUE_PITCH          0.0f
 #define IMAX_RATE_TO_TORQUE_PITCH           0.5f
@@ -74,8 +76,8 @@ constexpr float LAT_THRUST_FACTOR[4]  = { 1.0f,  1.0f,  1.0f,  1.0f};
 #define LAT_THRUST_CURVE_EXPO           0.65f
 
 // Battery voltage compensation
-#define LAT_BATTERY_VOLTAGE_MAX         25.2f    // fully charged voltage
-#define LAT_BATTERY_VOLTAGE_MIN         20.0f    // minimum safe voltage
+#define LAT_BATTERY_VOLTAGE_MAX         16.2f    // fully charged voltage
+#define LAT_BATTERY_VOLTAGE_MIN         14.0f    // minimum safe voltage
 #define LAT_VOLTAGE_FILTER_CUTOFF_HZ    0.5f     // slow filter on voltage
 
 // Throttle idle threshold — below this throttle input (0-1), motors spin at idle
